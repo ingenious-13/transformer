@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --base-dark: #0b0b0b;
+  --accent-metal: #B71C1C;
+  --neutral-carbon: #2a2a2a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0b0b0b;
+}
