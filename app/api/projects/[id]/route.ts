@@ -1,14 +1,23 @@
+// app/api/projects/[id]/route.ts
 import { NextResponse } from "next/server";
 import { createServerClient, createAuthRouteClient } from "@/lib/supabase/server";
 import { ProjectSchema } from "@/lib/validations";
 
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+function getIdFromRequest(request: Request) {
+  const url = new URL(request.url);
+  const segments = url.pathname.split("/");
+  return segments[segments.length - 1]; // extracts [id]
+}
+
+export async function GET(request: Request) {
+  const id = getIdFromRequest(request);
+
   try {
     const supabase = createServerClient();
     const { data, error } = await supabase
       .from("projects")
       .select("*")
-      .eq("id", params.id)
+      .eq("id", id)
       .single();
 
     if (error) throw error;
@@ -19,7 +28,9 @@ export async function GET(request: Request, { params }: { params: { id: string }
   }
 }
 
-export async function PUT(request: Request, { params }: { params: { id: string } }) {
+export async function PUT(request: Request) {
+  const id = getIdFromRequest(request);
+
   try {
     const supabase = await createAuthRouteClient();
     const { data: { session } } = await supabase.auth.getSession();
@@ -34,7 +45,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     const { data, error } = await supabase
       .from("projects")
       .update(validatedData)
-      .eq("id", params.id)
+      .eq("id", id)
       .select();
 
     if (error) throw error;
@@ -48,7 +59,9 @@ export async function PUT(request: Request, { params }: { params: { id: string }
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request) {
+  const id = getIdFromRequest(request);
+
   try {
     const supabase = await createAuthRouteClient();
     const { data: { session } } = await supabase.auth.getSession();
@@ -60,7 +73,7 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
     const { error } = await supabase
       .from("projects")
       .delete()
-      .eq("id", params.id);
+      .eq("id", id);
 
     if (error) throw error;
 
